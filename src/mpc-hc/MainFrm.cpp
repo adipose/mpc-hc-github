@@ -1365,7 +1365,15 @@ void CMainFrame::OnClose()
         }
         ASSERT(false);
         ThrowAndForceClose();
-    }   
+    }
+    if (m_graph.m_pGB || m_previewGraph.m_pGB) {
+        if (USE_LOGGER(s)) {
+            PLAYER_LOG(_T("CMainFrame::OnClose - Graph still active"));
+            FLUSH_LOGGER();
+        }
+        ASSERT(false);
+        ThrowAndForceClose();
+    }
 
     {
         CAutoLock ga(&lockGraphAccess);
@@ -8188,6 +8196,9 @@ void CMainFrame::OnPlayColor(UINT nID)
                 SetColorControl(ProcAmp_All, brightness, contrast, hue, saturation);
                 str.LoadString(IDS_OSD_RESET_COLOR);
                 break;
+        }
+        if (m_pColorControls && IsWindow(m_pColorControls->m_hWnd)) {
+            m_pColorControls->UpdateSliders();
         }
         m_OSD.DisplayMessage(OSD_TOPLEFT, str);
     } else {
